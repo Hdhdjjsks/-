@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тестирование</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef2f5;
+      color: #242a30;
+    }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 220px;
+      background: #2d353c;
+      color: #a8b2bd;
+      flex-shrink: 0;
+    }
+    .sidebar.collapsed { width: 60px; }
+    .sidebar-brand {
+      height: 54px;
+      background: #242a30;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .menu-item.active {
+      background: #232a30;
+      color: #fff;
+      font-weight: bold;
+    }
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .top-header {
+      height: 54px;
+      background: #fff;
+      border-bottom: 1px solid #dce2e8;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 24px;
+      gap: 16px;
+    }
+    .btn-sitemap {
+      background: #d81b60;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #4e5d6c;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .page-body { padding: 18px 24px 24px; flex: 1; }
+    .info-card, .test-card {
+      background: #fff;
+      border-radius: 3px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      padding: 16px 22px;
+      margin-bottom: 18px;
+    }
+    .info-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .info-left { display: flex; align-items: center; gap: 14px; }
+    .disc-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #f0f3f6;
+      border: 2px solid #00acac;
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .info-right { text-align: right; }
+    .answered-text { font-size: 12.5px; color: #2196f3; margin-bottom: 6px; }
+    .btn-blue {
+      background: #2196f3;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .q-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #edf0f2;
+      margin-bottom: 16px;
+    }
+    .q-nav-group { display: flex; align-items: center; gap: 8px; }
+    .nav-arrow {
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: #666;
+      cursor: pointer;
+    }
+    .q-select {
+      border: 1px solid #ced4da;
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-size: 12.5px;
+    }
+    .star-toggle {
+      background: none;
+      border: none;
+      font-size: 19px;
+      color: #c5ccd3;
+      cursor: pointer;
+    }
+    .star-toggle.active { color: #f5b041; }
+    .question-heading { font-size: 15px; font-weight: bold; margin: 0 0 16px; }
+    .choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+    .choice-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #e2e6ea;
+      border-radius: 3px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .choice-box.picked { background: #f0f7ff; border-color: #64b5f6; }
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .grid-100 {
+      display: grid;
+      grid-template-columns: repeat(22, 28px);
+      gap: 4px;
+    }
+    .grid-cell {
+      width: 28px;
+      height: 26px;
+      border: 1px solid #e0e4e8;
+      background: #f2f4f7;
+      color: #495057;
+      font-size: 11.5px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .grid-cell.done { background: #d6eaff; border-color: #90caf9; color: #0d47a1; font-weight: bold; }
+    .grid-cell.current { background: #2196f3; border-color: #2196f3; color: #fff; font-weight: bold; }
+    .btn-finish {
+      background: #fff;
+      border: 1px solid #ced4da;
+      border-radius: 3px;
+      padding: 7px 16px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .res-box {
+      padding: 14px;
+      background: #f0f7ff;
+      border-left: 3px solid #2196f3;
+      margin-bottom: 16px;
+    }
+    .res-row {
+      padding: 10px 12px;
+      border: 1px solid #e2e6ea;
+      border-radius: 3px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .res-row.right { background: #f3fbf5; border-left: 3px solid #2e7d32; }
+    .res-row.wrong { background: #fff5f5; border-left: 3px solid #c62828; }
+    .page-footer { text-align: center; font-size: 11px; color: #6c757d; padding: 12px; }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .grid-100 { grid-template-columns: repeat(10, 28px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand" id="menuToggle">&#9776;</div>
+      <div class="menu-item"><span>Расписание занятий</span></div>
+      <div class="menu-item"><span>Учебная аудитория</span></div>
+      <div class="menu-item"><span>Журнал оценок</span></div>
+      <div class="menu-item active"><span>Тестирование</span></div>
+      <div class="menu-item"><span>Транскрипт</span></div>
+      <div class="menu-item"><span>Сообщения</span></div>
+    </aside>
+
+    <div class="workspace">
+      <header class="top-header">
+        <button class="btn-sitemap" type="button">Карта сайта</button>
+        <div style="font-size:12px;">KZ | <b>RU</b> | EN</div>
+        <div class="user-avatar">ST</div>
+      </header>
+
+      <main class="page-body" id="mainContainer"></main>
+
+      <footer class="page-footer">
+        Platonus v5.28.1 build# 54 | 2006-2026 Platonus
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      ["A reliable event is:", "An event that necessarily will happen if conditions S hold", "An event that certainly will not happen if conditions S hold", "An event that may or may not happen", "An event with probability 0"],
+      ["The probability of a reliable event is:", "1", "0", "0.5", "-1"],
+      ["An impossible event is:", "An event that certainly will not happen if conditions S hold", "An event that necessarily happens under S", "An event with probability 1", "A random event"],
+      ["The probability of an impossible event is:", "0", "1", "0.5", "n"],
+      ["A random event is:", "An event that can either happen or not happen under conditions S", "An event guaranteed in every trial", "An event with probability 1", "A constant number"],
+      ["Probability P(A) of an arbitrary event satisfies:", "0 <= P(A) <= 1", "-1 <= P(A) <= 1", "0 < P(A) < 1", "P(A) >= 1"],
+      ["Probability of an arbitrary event cannot be:", "Less than 0 or greater than 1", "Equal to 0", "Equal to 1", "A fraction"],
+      ["Opposite events A and not-A satisfy:", "P(A) + P(not-A) = 1", "P(A) + P(not-A) = 0", "P(A) * P(not-A) = 1", "P(A) - P(not-A) = 1"],
+      ["If P(A) = 3/5 and B is opposite to A, P(B) is:", "2/5", "3/5", "1/5", "1"],
+      ["Opposite event to getting two tails on two coins is:", "Getting at least one head", "Getting two tails", "Getting zero tails", "Tossing three coins"],
+      ["Opposite event to getting four tails on four coins is:", "Not getting four tails", "Getting four tails", "Tossing two coins", "Getting zero heads"],
+      ["Events form a complete group if:", "In a trial at least one of them will occur", "They never occur together", "All probabilities equal 0.5", "Their product is 1"],
+      ["Incompatible events A, B, C form a complete group and P(A)+P(B)=0.6. Find P(C):", "0.4", "0.6", "1.6", "0.2"],
+      ["Two events are incompatible if:", "They cannot occur together in the same trial", "P(A) + P(B) = 1", "P(AB) = P(A)P(B)", "They are equal"],
+      ["Simultaneous occurrence of A and B is denoted:", "AB", "A + B", "A - B", "A / B"],
+      ["Occurrence of only one of A and B is:", "A*(not-B) + (not-A)*B", "A + B", "A * B", "(not-A)*(not-B)"],
+      ["Appearance of A and non-appearance of B is:", "A * (not-B)", "A + (not-B)", "(not-A)*(not-B)", "A + B"],
+      ["For A1, A2, A3, occurrence of only one of them is:", "A1*(not-A2)*(not-A3) + (not-A1)*A2*(not-A3) + (not-A1)*(not-A2)*A3", "A1 + A2 + A3", "A1 * A2 * A3", "(not-A1)*(not-A2)*(not-A3)"],
+      ["For A1, A2, A3, occurrence of only two of them is:", "A1*A2*(not-A3) + A1*(not-A2)*A3 + (not-A1)*A2*A3", "A1 + A2 + A3", "A1 * A2 * A3", "(not-A1)*(not-A2)*(not-A3)"],
+      ["For A1, A2, A3, none of them happening is:", "(not-A1)*(not-A2)*(not-A3)", "A1 + A2 + A3", "A1 * A2 * A3", "1 - A1*A2*A3"],
+      ["Classical probability with m favorable and n total outcomes is:", "P(A) = m / n", "P(A) = n / m", "P(A) = m * n", "P(A) = 1 - m/n"],
+      ["With M total outcomes and S non-favorable (S < M), P(A) is:", "(M - S) / M", "S / M", "M / S", "M - S"],
+      ["Relative frequency in n trials with m occurrences is:", "m / n", "n / m", "m * n", "1 / n"],
+      ["As number of trials grows large, relative frequency:", "Stabilizes near probability P(A)", "Always equals 1", "Becomes negative", "Always equals 0"],
+      ["Geometric probability applies when outcomes form:", "A continuous geometric region (length, area, volume)", "A finite set of cards", "Two outcomes per trial", "Sample size 1"],
+      ["On a segment of total length L and favorable length l, P(A) is:", "l / L", "L / l", "l * L", "1 - L"],
+      ["Circle of radius r inside disk of radius R: hit probability is:", "r^2 / R^2", "r / R", "2*r / R", "(R - r) / R"],
+      ["Independent events A and B are events where:", "Occurrence of one does not change probability of the other", "They cannot occur together", "P(A) + P(B) = 1", "They are identical"],
+      ["For independent events A and B, P(AB) equals:", "P(A) * P(B)", "P(A) + P(B)", "P(A) + P(B) - P(AB)", "0"],
+      ["Events independent in union satisfy that:", "Each event and any product of others are independent", "Only pairwise independence holds", "They form a complete group", "Sum of probabilities is 2"],
+      ["Conditional probability P_A(B) means:", "Probability of B given event A occurred", "Probability neither occurs", "Sum P(A) + P(B)", "Probability of A given B"],
+      ["For dependent events A and B, P(AB) equals:", "P(A) * P_A(B)", "P(A) + P_A(B)", "P_A(B) / P(A)", "P(A) + P(B)"],
+      ["Law of total probability is used when A occurs via:", "Mutually exclusive events B1..Bn forming a complete group", "Two identical trials", "Uniform density only", "Factorials only"],
+      ["Bayes formula is used to find:", "Posterior probability P_A(Bi) after observing A", "Expectation of uniform variable", "Factorial n!", "Derivative of F(x)"],
+      ["Bernoulli trials require:", "n independent trials with two outcomes (p and q = 1-p)", "Dependent trials", "Continuous values", "Only 1 trial"],
+      ["Bernoulli formula for k successes in n trials is:", "C(n, k) * p^k * q^(n-k)", "p^k * q^(n-k)", "C(n, k) * p * q", "n! * p^k"],
+      ["Number of permutations of n elements P_n is:", "n!", "n! / (n - k)!", "n^k", "k!"],
+      ["Arrangements A(k, n) differ from combinations because:", "Order of selection matters", "Order does not matter", "Result is always 0", "k must equal n"],
+      ["Formula for arrangements A(m, n) without repetition is:", "n! / (n - m)!", "n! / (m!*(n - m)!)", "n!", "m!"],
+      ["Combinations C(m, n) are selections where:", "Order of selection does not matter", "Order matters strictly", "Result is n!", "n must equal m"],
+      ["Formula for combinations C(m, n) is:", "n! / (m! * (n - m)!)", "n! / (n - m)!", "n!", "m!"],
+      ["0! is equal to:", "1", "0", "-1", "Undefined"],
+      ["C(0, n) and C(n, n) are both equal to:", "1", "0", "n", "n!"],
+      ["A random variable X is a variable that:", "Takes one unknown value in advance as a result of a trial", "Always takes the same value", "Is always positive", "Equals 1"],
+      ["A discrete random variable has possible values that are:", "Finite or countably infinite", "Every real number on an interval", "Always negative", "Empty"],
+      ["A continuous random variable has possible values that:", "Fill an interval continuously", "Are only integers", "Are only 0 and 1", "Have non-zero point probabilities"],
+      ["In a discrete distribution, sum of all probabilities p_i is:", "1", "0", "M(X)", "D(X)"],
+      ["If other probabilities in a distribution sum to S, missing p_k is:", "1 - S", "S - 1", "1 / S", "S"],
+      ["Mathematical expectation M(X) of discrete X is:", "Sum of x_i * p_i over all i", "Max minus min", "Square root of D(X)", "Sum of p_i"],
+      ["Mathematical expectation M(X) represents:", "Weighted average value of X", "Largest possible value", "Variance", "Probability of 1"],
+      ["Mathematical expectation of constant C is:", "C", "0", "C^2", "1"],
+      ["Constant factor C in M(C * X) can be factored out as:", "C * M(X)", "C^2 * M(X)", "M(X) / C", "C + M(X)"],
+      ["Expectation of a sum M(X + Y) equals:", "M(X) + M(Y)", "M(X) * M(Y)", "M(X) - M(Y)", "0"],
+      ["For independent X and Y, M(X * Y) equals:", "M(X) * M(Y)", "M(X) + M(Y)", "D(X) * D(Y)", "M(X) / M(Y)"],
+      ["Dispersion D(X) measures:", "Average squared deviation from mean M(X)", "Arithmetic mean of X", "Number of outcomes", "Cumulative sum"],
+      ["Formula for dispersion D(X) is:", "M(X^2) - [M(X)]^2", "[M(X)]^2 - M(X^2)", "M(X) + M(X^2)", "sqrt(M(X))"],
+      ["Dispersion of constant C is:", "0", "C", "C^2", "1"],
+      ["If D(X) = 5, then D(X - 4) is:", "5", "1", "9", "20"],
+      ["If D(X) = 5, then D(4X) is:", "80", "20", "9", "16"],
+      ["If D(X) = 5, then D(5X) is:", "125", "25", "10", "5"],
+      ["For constant C, D(C * X) equals:", "C^2 * D(X)", "C * D(X)", "D(X) + C", "0"],
+      ["For independent X and Y, D(aX + bY) equals:", "a^2 * D(X) + b^2 * D(Y)", "a * D(X) + b * D(Y)", "a * D(X) - b * D(Y)", "D(X) * D(Y)"],
+      ["Mean square deviation (standard deviation) of X is:", "sqrt(D(X))", "D(X)^2", "D(X) / 2", "1 / D(X)"],
+      ["For binomial distribution with parameters (n, p), M(X) is:", "n * p", "n * p * q", "p / n", "1 / p"],
+      ["For binomial distribution with (n, p, q), D(X) is:", "n * p * q", "n * p", "p * q", "n / p"],
+      ["Poisson distribution with parameter lambda has P(X = k):", "(lambda^k * e^(-lambda)) / k!", "p^k * q^(n-k)", "1 / (b - a)", "lambda * e^(-lambda*x)"],
+      ["For Poisson distribution with parameter lambda, M(X) is:", "lambda", "lambda^2", "1 / lambda", "0"],
+      ["Geometric distribution models trials until:", "First success occurs", "All n trials succeed", "Variance is 0", "Interval is 1"],
+      ["Integral distribution function F(x) is defined as:", "P(X < x)", "P(X > x)", "f'(x)", "M(X)"],
+      ["Distribution function F(x) is always:", "Non-decreasing", "Strictly decreasing", "Equal to 0 at +infinity", "Equal to 1 at -infinity"],
+      ["As x approaches -infinity, F(x) approaches:", "0", "1", "0.5", "infinity"],
+      ["As x approaches +infinity, F(x) approaches:", "1", "0", "M(X)", "D(X)"],
+      ["If F(x) is distribution function of X, P(a < X < b) is:", "F(b) - F(a)", "F(a) - F(b)", "F(b) + F(a)", "F'(b) - F'(a)"],
+      ["For a continuous random variable, P(X = x0) at a point is:", "0", "f(x0)", "F(x0)", "1"],
+      ["Probability density f(x) is related to F(x) by:", "f(x) = F'(x)", "f(x) = integral of F(x)", "f(x) = 1 - F(x)", "f(x) = F(x)^2"],
+      ["From density f(x), distribution function F(x) is found by:", "Integration (antiderivative) of f(x)", "Derivative f'(x)", "Squaring f(x)", "Dividing by 2"],
+      ["Improper integral of density f(x) from -infinity to +infinity is:", "1", "0", "F(x)", "infinity"],
+      ["For continuous X with density f(x), P(a < X < b) equals:", "Integral of f(x) from a to b", "f(b) - f(a)", "b - a", "f(a) * f(b)"],
+      ["For continuous X with density f(x), M(X) equals:", "Integral of x * f(x) from -infinity to +infinity", "Integral of f(x)", "f'(0)", "Sum of p_i"],
+      ["Uniform distribution on [a, b] has density on [a, b]:", "1 / (b - a)", "(b - a) / 2", "lambda * e^(-lambda*x)", "0"],
+      ["For uniform distribution on [a, b], M(X) is:", "(a + b) / 2", "(b - a) / 2", "(b - a)^2 / 12", "1 / (b - a)"],
+      ["For uniform distribution on [0, 1], M(X) is:", "1/2", "0", "1", "1/12"],
+      ["Exponential distribution with parameter lambda > 0 has density on x >= 0:", "lambda * e^(-lambda*x)", "1 / (b - a)", "(lambda^x * e^(-lambda)) / x!", "x / lambda"],
+      ["Exponential distribution with parameter lambda has F(x) on x >= 0:", "1 - e^(-lambda*x)", "e^(-lambda*x)", "lambda * e^(-lambda*x)", "1 - lambda*x"],
+      ["For exponential law with lambda = 2, D(X) is:", "1/4", "2", "4", "1/2"],
+      ["For exponential law with lambda = 2, M(X) is:", "1/2", "2", "4", "1/4"],
+      ["Normal distribution is defined by parameters:", "Mean a and standard deviation sigma", "lambda and n", "a and b of interval", "p and q"],
+      ["Normal density curve is symmetric around:", "Mean a = M(X)", "0 always", "sigma", "1"],
+      ["In normal density formula, normalizing factor before exp is:", "1 / (sigma * sqrt(2*pi))", "1 / (b - a)", "lambda", "1 / sqrt(2*pi)"],
+      ["Markov inequality for non-negative X and A > 0 is:", "P(X >= A) <= M(X) / A", "P(X >= A) >= M(X) * A", "D(X) <= M(X) / A", "M(X) = A"],
+      ["Chebyshev inequality bounds P(|X - a| > eps) by:", "D(X) / eps^2", "D(X) * eps^2", "M(X) / eps", "1 - D(X)"],
+      ["Law of large numbers states that sample average:", "Approaches expectation M(X) as trials grow", "Equals variance D(X)", "Is always 0", "Is always 1"],
+      ["Central limit theorem states that sum/mean of many variables tends to:", "Normal distribution", "Geometric distribution", "Constant 0", "Uniform distribution"],
+      ["A sample in statistics is:", "Subset of elements from general population", "All elements in universe", "Always 100 items", "Density function"],
+      ["General population in statistics is:", "Complete set of objects under study", "First 5 values only", "Sample mean", "Standard deviation"],
+      ["Sample mean of x1..xn is:", "(x1 + x2 + ... + xn) / n", "max - min", "sum of squares", "n / sum"],
+      ["An unbiased estimator of parameter theta satisfies:", "M(theta_hat) = theta", "D(theta_hat) = 0", "theta_hat = 0", "n = 1"],
+      ["A consistent estimator converges in probability to true parameter as:", "Sample size n increases", "Variance grows to infinity", "Sample size is 1", "Mean is 0"],
+      ["A confidence interval with confidence level gamma gives:", "Interval covering true parameter with probability gamma", "Exact parameter with probability 1", "Only sample range", "Zero error"]
+    ];
+
+    const questions = baseQuestions.map(item => ({
+      q: item[0],
+      opts: [item[1], item[2], item[3], item[4]],
+      ans: 0
+    }));
+
+    let currentIdx = 0;
+    let answers = new Array(questions.length).fill(null);
+    let bookmarks = new Array(questions.length).fill(false);
+    let allMode = false;
+    let finished = false;
+
+    const mainContainer = document.getElementById("mainContainer");
+
+    document.getElementById("menuToggle").addEventListener("click", function () {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    });
+
+    function countAnswered() {
+      return answers.filter(function (v) { return v !== null; }).length;
+    }
+
+    function renderApp() {
+      if (finished) {
+        renderFinished();
+        return;
+      }
+
+      const ansCount = countAnswered();
+      const item = questions[currentIdx];
+
+      const selectHtml = questions.map(function (_, i) {
+        return '<option value="' + i + '"' + (i === currentIdx ? " selected" : "") + '>' + (i + 1) + "</option>";
+      }).join("");
+
+      const bodyHtml = !allMode
+        ? '<h3 class="question-heading">' + (currentIdx + 1) + ". " + item.q + '</h3>' +
+          '<div class="choices">' +
+          item.opts.map(function (opt, idx) {
+            const picked = answers[currentIdx] === idx ? " picked" : "";
+            const checked = answers[currentIdx] === idx ? " checked" : "";
+            return '<label class="choice-box' + picked + '">' +
+              '<input type="radio" name="singleOpt" value="' + idx + '"' + checked + ' />' +
+              '<span>' + opt + '</span></label>';
+          }).join("") +
+          '</div>'
+        : '<div class="choices">' +
+          questions.map(function (qItem, qI) {
+            return '<div class="choice-box" style="display:block;">' +
+              '<div style="font-weight:bold;margin-bottom:6px;">' + (qI + 1) + ". " + qItem.q + '</div>' +
+              qItem.opts.map(function (opt, oI) {
+                const checked = answers[qI] === oI ? " checked" : "";
+                return '<label style="display:block;margin:4px 0;cursor:pointer;">' +
+                  '<input type="radio" name="all_' + qI + '" data-qi="' + qI + '" data-oi="' + oI + '" class="all-choice"' + checked + ' /> ' +
+                  opt + '</label>';
+              }).join("") +
+              '</div>';
+          }).join("") +
+          '</div>';
+
+      const gridHtml = questions.map(function (_, i) {
+        let cls = "grid-cell";
+        if (answers[i] !== null) cls += " done";
+        if (i === currentIdx && !allMode) cls += " current";
+        return '<button class="' + cls + '" data-goto="' + i + '" type="button">' + (i + 1) + "</button>";
+      }).join("");
+
+      mainContainer.innerHTML =
+        '<div class="info-card">' +
+          '<div class="info-left">' +
+            '<div class="disc-badge">ТВ</div>' +
+            '<div>' +
+              '<div style="font-size:14px;font-weight:bold;">Теория вероятностей и математическая статистика</div>' +
+              '<div style="font-size:12.5px;color:#6c757d;">Вид контроля: Текущая оценка</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="info-right">' +
+            '<div class="answered-text" id="ansCounter">Вы ответили на ' + ansCount + " из " + questions.length + '</div>' +
+            '<button class="btn-blue" id="btnAll" type="button">' + (allMode ? "Показать по одному" : "Показать все вопросы") + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="test-card">' +
+          '<div class="q-toolbar">' +
+            '<div class="q-nav-group">' +
+              '<button class="nav-arrow" id="prevQ" type="button">&lsaquo;</button>' +
+              '<span style="font-size:13.5px;font-weight:bold;">Вопрос №</span>' +
+              '<select class="q-select" id="selectQ">' + selectHtml + '</select>' +
+              '<button class="nav-arrow" id="nextQ" type="button">&rsaquo;</button>' +
+            '</div>' +
+            '<button class="star-toggle' + (bookmarks[currentIdx] ? " active" : "") + '" id="starQ" type="button">&#9733;</button>' +
+          '</div>' +
+          bodyHtml +
+          '<div class="bottom-bar">' +
+            '<div class="grid-100">' + gridHtml + '</div>' +
+            '<button class="btn-finish" id="btnFinish" type="button">Завершить</button>' +
+          '</div>' +
+        '</div>';
+
+      wireHandlers();
+    }
+
+    function wireHandlers() {
+      document.getElementById("prevQ").onclick = function () {
+        currentIdx = (currentIdx - 1 + questions.length) % questions.length;
+        renderApp();
+      };
+      document.getElementById("nextQ").onclick = function () {
+        currentIdx = (currentIdx + 1) % questions.length;
+        renderApp();
+      };
+      document.getElementById("selectQ").onchange = function (e) {
+        currentIdx = Number(e.target.value);
+        renderApp();
+      };
+      document.getElementById("starQ").onclick = function () {
+        bookmarks[currentIdx] = !bookmarks[currentIdx];
+        renderApp();
+      };
+      document.getElementById("btnAll").onclick = function () {
+        allMode = !allMode;
+        renderApp();
+      };
+      document.querySelectorAll('input[name="singleOpt"]').forEach(function (r) {
+        r.onchange = function (e) {
+          answers[currentIdx] = Number(e.target.value);
+          renderApp();
+        };
+      });
+      document.querySelectorAll(".all-choice").forEach(function (r) {
+        r.onchange = function (e) {
+          answers[Number(e.target.dataset.qi)] = Number(e.target.dataset.oi);
+          document.getElementById("ansCounter").textContent =
+            "Вы ответили на " + countAnswered() + " из " + questions.length;
+        };
+      });
+      document.querySelectorAll(".grid-cell").forEach(function (btn) {
+        btn.onclick = function () {
+          currentIdx = Number(btn.dataset.goto);
+          allMode = false;
+          renderApp();
+        };
+      });
+      document.getElementById("btnFinish").onclick = function () {
+        finished = true;
+        renderApp();
+      };
+    }
+
+    function renderFinished() {
+      let rightTotal = 0;
+      questions.forEach(function (item, idx) {
+        if (answers[idx] === item.ans) rightTotal++;
+      });
+      const pct = Math.round((rightTotal / questions.length) * 100);
+
+      const rowsHtml = questions.map(function (item, idx) {
+        const userChoice = answers[idx];
+        const ok = userChoice === item.ans;
+        const userText = userChoice !== null ? item.opts[userChoice] : "Не выбрано";
+        return '<div class="res-row ' + (ok ? "right" : "wrong") + '">' +
+          '<div><b>' + (idx + 1) + ". " + item.q + '</b></div>' +
+          '<div style="margin-top:4px;">Ваш ответ: ' + userText + '</div>' +
+          (!ok ? '<div style="color:#1b5e20;margin-top:3px;"><b>Правильный ответ:</b> ' + item.opts[item.ans] + '</div>' : "") +
+          '</div>';
+      }).join("");
+
+      mainContainer.innerHTML =
+        '<div class="test-card">' +
+          '<h3 class="question-heading">Итоги тестирования</h3>' +
+          '<div class="res-box">' +
+            '<div><b>Верных ответов:</b> ' + rightTotal + " из " + questions.length + " (" + pct + "%)</div>" +
+            '<div style="margin-top:4px;"><b>Отвечено вопросов:</b> ' + countAnswered() + " из " + questions.length + '</div>' +
+          '</div>' +
+          rowsHtml +
+          '<div style="margin-top:16px;text-align:right;">' +
+            '<button class="btn-blue" id="btnRestart" type="button">Пройти заново</button>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById("btnRestart").onclick = function () {
+        answers = new Array(questions.length).fill(null);
+        bookmarks = new Array(questions.length).fill(false);
+        currentIdx = 0;
+        allMode = false;
+        finished = false;
+        renderApp();
+      };
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
