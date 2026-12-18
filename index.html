@@ -12,7 +12,7 @@
   </script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
@@ -341,7 +341,8 @@
     }
 
     function buildQuestionsFromRaw(sourceList) {
-      return sourceList.map(function (item) {
+      var shuffledQuestions = shuffleArray(sourceList);
+      return shuffledQuestions.map(function (item) {
         var qText = item[0];
         var correctText = item[1];
         var options = shuffleArray([item[1], item[2], item[3], item[4]]);
